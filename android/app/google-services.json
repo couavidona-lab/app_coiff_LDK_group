@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "168070040908",
+    "project_id": "beautyconnect-7d1d0",
+    "storage_bucket": "beautyconnect-7d1d0.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:168070040908:android:f1ec1f5b6eca8fe84313e9",
+        "android_client_info": {
+          "package_name": "com.example.app_coif"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDqv2NI-yIOd3cSjtxcNvERnBJvmqNd_iQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
