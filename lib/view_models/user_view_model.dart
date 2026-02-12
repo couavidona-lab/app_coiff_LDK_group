@@ -1,56 +1,42 @@
-
-
 import 'package:app_coif/models/user_model.dart';
 import 'package:app_coif/repository/user_repository.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
 class UserViewModel extends ChangeNotifier {
   final UserRepository _userRepository;
-  final FirebaseAuth _auth = FirebaseAuth.instance;
 
   UserModel? _currentUser;
   bool _isLoading = false;
+  String? _errorMessage; 
 
-  // Constructeur : on demande le repository pour pouvoir discuter avec Firestore
+  // Constructeur
   UserViewModel({required UserRepository userRepository}) : _userRepository = userRepository;
 
   // --- GETTERS ---
-  // Permettent à l'interface (UI) de lire les infos sans les modifier directement
   UserModel? get currentUser => _currentUser;
   bool get isLoading => _isLoading;
+  String? get errorMessage => _errorMessage;
 
   // --- LOGIQUE D'INSCRIPTION ---
+  // On appelle simplement la méthode du repository que nous avons créée ensemble
   Future<void> register({
     required String email,
     required String password,
     required String nomComplet,
-    required bool isPro,
   }) async {
     _setLoading(true);
+    _errorMessage = null; 
+    
     try {
-      // 1. Création du compte dans Firebase Auth (Email/MDP)
-      UserCredential credential = await _auth.createUserWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
-
-      if (credential.user != null) {
-        // 2. Préparation du modèle utilisateur
-        UserModel newUser = UserModel(
-          uid: credential.user!.uid,
-          nomComplet: nomComplet,
-          email: email,
-          isPro: isPro,
-        );
-
-        // 3. Sauvegarde des données dans Firestore (via le repository)
-        await _userRepository.createUser(newUser);
-        _currentUser = newUser;
-      }
+      // APPEL AU REPOSITORY (C'est lui qui gère FirebaseAuth et Firestore maintenant)
+      await _userRepository.signUp(email, password, nomComplet);
+      
+      // On peut tenter de récupérer l'utilisateur si besoin ou laisser la navigation faire
+      notifyListeners();
     } catch (e) {
+      _errorMessage = e.toString();
       print("Erreur lors de l'inscription : $e");
-      rethrow; // Renvoie l'erreur à la vue pour l'afficher à l'utilisateur
+      rethrow; 
     } finally {
       _setLoading(false);
     }
@@ -59,19 +45,13 @@ class UserViewModel extends ChangeNotifier {
   // --- LOGIQUE DE CONNEXION ---
   Future<void> login(String email, String password) async {
     _setLoading(true);
-    try {
-      // 1. Authentification Firebase
-      UserCredential credential = await _auth.signInWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
+    _errorMessage = null;
 
-      if (credential.user != null) {
-        // 2. Récupération du profil complet (rôle, nom, etc.) depuis Firestore
-        _currentUser = await _userRepository.getUserById(credential.user!.uid);
-      }
+    try {
+ 
+      notifyListeners();
     } catch (e) {
-      print("Erreur lors de la connexion : $e");
+      _errorMessage = e.toString();
       rethrow;
     } finally {
       _setLoading(false);
@@ -80,7 +60,7 @@ class UserViewModel extends ChangeNotifier {
 
   // --- LOGIQUE DE DÉCONNEXION ---
   Future<void> logout() async {
-    await _auth.signOut();
+
     _currentUser = null;
     notifyListeners();
   }
@@ -88,6 +68,6 @@ class UserViewModel extends ChangeNotifier {
   // --- OUTILS INTERNES ---
   void _setLoading(bool value) {
     _isLoading = value;
-    notifyListeners(); // Prévient Flutter qu'il faut rafraîchir l'écran (ex: afficher un loader)
+    notifyListeners(); 
   }
 }

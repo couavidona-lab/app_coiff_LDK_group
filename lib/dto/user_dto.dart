@@ -4,8 +4,8 @@ class UserDTO {
   final String id;
   final String email;
   final String fullName;
-  final String role; // Doit être 'client' ou 'pro' dans Firestore
-  final String? phoneNumber; // Optionnel pour le client, utile pour la Pro
+  final String role; 
+  final String? phoneNumber; 
   final DateTime createdAt;
 
   UserDTO({
@@ -17,7 +17,7 @@ class UserDTO {
     required this.createdAt,
   });
 
-  // 1. DU JSON VERS LE CODE (Lecture)
+  // 1. DU JSON VERS LE CODE 
   // On utilise factory pour créer une instance de UserDTO à partir de Firestore
   factory UserDTO.fromFirestore(DocumentSnapshot doc) {
     // On extrait les données du document
@@ -34,7 +34,7 @@ class UserDTO {
     );
   }
 
-  // 2. DU CODE VERS LE JSON (Écriture)
+  // 2. DU CODE VERS LE JSON 
   // Utile pour la création de compte ou la mise à jour du profil
   Map<String, dynamic> toFirestore() {
     return {

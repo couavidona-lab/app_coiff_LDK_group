@@ -1,19 +1,17 @@
-// ignore_for_file: dead_code
-
 import 'package:flutter/material.dart';
-import 'package:firebase_core/firebase_core.dart'; //
-import 'package:provider/provider.dart';           //
+import 'package:firebase_core/firebase_core.dart'; 
+import 'package:provider/provider.dart';           
 import 'package:flutter_localizations/flutter_localizations.dart';
-
-// --- VERIFIE CES CHEMINS ---
 import 'package:app_coif/app_state.dart';
 import 'package:app_coif/utils/routeur.dart'; 
 import 'package:app_coif/utils/theme_perso.dart';
 import 'package:app_coif/view_models/user_view_model.dart';
+import 'package:app_coif/view_models/professional_view_model.dart';
 import 'package:app_coif/repository/firestore_user_repository.dart';
+import 'package:app_coif/repository/firestore_professional_repository.dart';
 
 void main() async {
-  // Initialisation indispensable pour Firebase
+  
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
 
@@ -22,10 +20,20 @@ void main() async {
   runApp(
     MultiProvider(
       providers: [
+       
         ChangeNotifierProvider(create: (_) => appState),
+        
+      
         ChangeNotifierProvider(
           create: (_) => UserViewModel(
             userRepository: FirestoreUserRepository(),
+          ),
+        ),
+
+
+        ChangeNotifierProvider(
+          create: (_) => ProfessionalViewModel(
+            FirestoreProfessionalRepository(), 
           ),
         ),
       ],
@@ -39,18 +47,16 @@ class MonApplication extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Écoute l'état pour le changement de thème
     final state = context.watch<AppState>();
     
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'BeautyConnect',
 
-      // Utilisation de ta classe Router
-      initialRoute:Routeur.routeInitiale, 
-      routes: Routeur.routes,
-      onUnknownRoute: (settings) => Routeur.generateRoute(settings),
-      // Ta configuration de localisation
+  
+      initialRoute: Routeur.routeInitiale, 
+      onGenerateRoute: Routeur.generateRoute, 
+
       locale: const Locale('fr', 'FR'), 
       localizationsDelegates: const [
         GlobalWidgetsLocalizations.delegate, 
@@ -62,9 +68,7 @@ class MonApplication extends StatelessWidget {
       // Thème dynamique
       theme: ThemePerso.modeclair,
       darkTheme: ThemePerso.modesombre,
-      
-      
-     themeMode: state.themeChoisi  //?? ThemeMode.system,
+      themeMode: state.themeChoisi,
     );
   }
 }
